@@ -87,6 +87,8 @@ function NewEntryPage() {
   }, [bricksQ.data]);
 
   const [challanNo, setChallanNo] = useState("");
+  // the number the page filled in; left as it is, the database gives the next free one at save
+  const [autoNo, setAutoNo] = useState("");
   const [saleDate, setSaleDate] = useState(isoDate(new Date()));
   const [customerId, setCustomerId] = useState("");
   const [customerOpen, setCustomerOpen] = useState(false);
@@ -155,7 +157,7 @@ function NewEntryPage() {
   useEffect(() => { if (choice) setOpeningId(""); }, [choice]);
 
   useEffect(() => {
-    generateNextChallanNo(saleDate).then(setChallanNo);
+    generateNextChallanNo(saleDate).then((n) => { setAutoNo(n); setChallanNo(n); });
   }, [saleDate]);
 
   const selectedBrick = orderedBricks.find((b) => b.id === brickTypeId);
@@ -234,7 +236,7 @@ function NewEntryPage() {
     const finalUnitPrice = isAdmin && !advanceFlag ? Number(unitPrice) || 0 : 0;
     const finalQuantity = Number(quantity);
 
-    const targetChallanNo = challanNo.trim() || (await generateNextChallanNo(saleDate));
+    const askedNo = challanNo.trim() === autoNo ? "" : challanNo.trim();
 
     const row = (p: { challan: string; qty: number; unit: number; contract: string | null; note?: string }) => ({
       challan_no: p.challan,
@@ -259,15 +261,15 @@ function NewEntryPage() {
       cash_received: !p.contract && !openingId && payMode === "cash" ? Number(cashReceived) || 0 : 0,
     });
 
-    const { error } = await sdb.from("sales_entries").insert(row(choice
-      ? { challan: targetChallanNo, qty: finalQuantity, unit: choice.rate, contract: choice.id, note: [`বুকিং ${choice.no}`, notes].filter(Boolean).join(" · ") }
-      : { challan: targetChallanNo, qty: finalQuantity, unit: openRate ?? finalUnitPrice, contract: null }) as any);
+    const { data: saved, error } = await sdb.from("sales_entries").insert(row(choice
+      ? { challan: askedNo, qty: finalQuantity, unit: choice.rate, contract: choice.id, note: [`বুকিং ${choice.no}`, notes].filter(Boolean).join(" · ") }
+      : { challan: askedNo, qty: finalQuantity, unit: openRate ?? finalUnitPrice, contract: null }) as any).select("id, challan_no").single();
     setBusy(false);
     if (error) {
       toast.error(error.message);
       return;
     }
-    toast.success(`এন্ট্রি সংরক্ষিত হয়েছে — চালান নং ${targetChallanNo}${choice ? ` (বুকিং ${choice.no} থেকে)` : ""}${!choice && !openingId && payMode === "cash" ? ` · নগদ ৳${bn(Number(cashReceived) || 0)} ক্যাশে যোগ হয়েছে` : ""}`);
+    toast.success(`এন্ট্রি সংরক্ষিত হয়েছে — চালান নং ${(saved as any)?.challan_no ?? askedNo}${choice ? ` (বুকিং ${choice.no} থেকে)` : ""}${!choice && !openingId && payMode === "cash" ? ` · নগদ ৳${bn(Number(cashReceived) || 0)} ক্যাশে যোগ হয়েছে` : ""}`);
     qc.invalidateQueries({ queryKey: ["bookings"] });
     qc.invalidateQueries({ queryKey: ["sales"] });
     qc.invalidateQueries({ queryKey: ["customers-all"] });

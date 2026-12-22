@@ -3518,12 +3518,12 @@ export type Database = {
       }
     }
     Functions: {
-      manager_attendance_today: { Args: never; Returns: Json }
+      manager_attendance_today: { Args: { p_date?: string }; Returns: Json }
       manager_challan_options: { Args: never; Returns: Json }
       manager_delete_challan: { Args: { p_id: string }; Returns: undefined }
-      manager_finish_attendance: { Args: never; Returns: Json }
+      manager_finish_attendance: { Args: { p_date?: string }; Returns: Json }
       manager_mark_attendance: {
-        Args: { p_half: boolean; p_present: boolean; p_worker_id: string }
+        Args: { p_date?: string; p_half: boolean; p_present: boolean; p_worker_id: string }
         Returns: Json
       }
       manager_my_challans: { Args: { p_date?: string; p_id?: string }; Returns: Json }
@@ -3534,8 +3534,10 @@ export type Database = {
           p_custom_brick_name: string
           p_customer_id: string
           p_customer_name: string
+          p_date?: string
           p_driver_name: string
           p_id: string
+          p_no?: number
           p_quantity: number
         }
         Returns: Json
