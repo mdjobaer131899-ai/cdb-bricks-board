@@ -39,7 +39,7 @@ function ChallanDetailPage() {
         .from("sales_entries")
         .select(`
           id, challan_no, sale_date, quantity, unit_price, total_amount,
-          status, sale_type, driver_name, vehicle_number, notes,
+          status, sale_type, driver_name, vehicle_number, delivery_address, notes,
           custom_brick_name, approved_at, created_at, created_by, approved_by,
           opening_balance_id, contract_id, pay_mode, cash_received,
           customer:customers(id, name, phone, address),
@@ -74,6 +74,7 @@ function ChallanDetailPage() {
   const unitLabel = isAdla ? "ফুট" : "পিস";
 
   const deliverLines = [
+    entry.delivery_address ? `ঠিকানা: ${entry.delivery_address}` : "",
     entry.driver_name ? `গাড়ির মালিক/ড্রাইভার: ${entry.driver_name}` : "",
     entry.vehicle_number ? `গাড়ি: ${entry.vehicle_number}` : "",
   ].filter(Boolean);

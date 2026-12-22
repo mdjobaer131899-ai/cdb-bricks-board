@@ -2263,6 +2263,7 @@ export type Database = {
           created_by: string
           custom_brick_name: string | null
           customer_id: string | null
+          delivery_address: string | null
           driver_name: string | null
           id: string
           notes: string | null
@@ -2290,6 +2291,7 @@ export type Database = {
           created_by: string
           custom_brick_name?: string | null
           customer_id?: string | null
+          delivery_address?: string | null
           driver_name?: string | null
           id?: string
           notes?: string | null
@@ -2317,6 +2319,7 @@ export type Database = {
           created_by?: string
           custom_brick_name?: string | null
           customer_id?: string | null
+          delivery_address?: string | null
           driver_name?: string | null
           id?: string
           notes?: string | null
@@ -3526,6 +3529,7 @@ export type Database = {
       manager_my_challans: { Args: { p_date?: string; p_id?: string }; Returns: Json }
       manager_save_challan: {
         Args: {
+          p_address?: string
           p_brick_type_id: string
           p_custom_brick_name: string
           p_customer_id: string

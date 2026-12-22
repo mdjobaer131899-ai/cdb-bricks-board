@@ -37,6 +37,7 @@ export function ManagerChallanRows({ date }: { date: string }) {
             <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${STATUS[c.status].tone}`}>{STATUS[c.status].label}</span>
           </div>
           <div className="text-[15px]">{challanBrick(c)} · <b className="num">{bn(c.quantity)} {unitOf(c.brick_name)}</b></div>
+          {c.delivery_address && <div className="break-words text-sm text-muted-foreground">ঠিকানা: {c.delivery_address}</div>}
           <div className="flex items-center justify-between gap-2">
             <span className="min-w-0 text-xs text-muted-foreground">
               {c.driver_name ? `গাড়ি: ${c.driver_name} · ` : ""}{c.challan_no} · {bnTime(c.created_at)}

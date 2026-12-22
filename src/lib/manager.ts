@@ -7,13 +7,13 @@ import { ADLA_NAMES } from "@/lib/brick-units";
  * so the manager's pages must use only these.
  */
 export type ManagerOptions = {
-  customers: { id: string; name: string; phone: string | null }[];
+  customers: { id: string; name: string; phone: string | null; address: string | null }[];
   bricks: { id: string; name: string }[];
   drivers: string[];
 };
 export type ManagerChallan = {
   id: string; challan_no: string; sale_date: string; created_at: string;
-  customer_id: string | null; customer_name: string | null; driver_name: string | null;
+  customer_id: string | null; customer_name: string | null; driver_name: string | null; delivery_address: string | null;
   brick_type_id: string; brick_name: string | null; custom_brick_name: string | null;
   quantity: number; status: "pending" | "approved" | "rejected";
 };
@@ -31,11 +31,11 @@ export const fetchMyChallans = (date: string) => rpc<ManagerChallan[]>("manager_
 export const fetchMyChallan = async (id: string) => (await rpc<ManagerChallan[]>("manager_my_challans", { p_id: id }))[0] ?? null;
 export const deleteMyChallan = (id: string) => rpc<null>("manager_delete_challan", { p_id: id });
 export const saveMyChallan = (p: {
-  id: string | null; customerId: string | null; customerName: string; driverName: string;
+  id: string | null; customerId: string | null; customerName: string; driverName: string; address: string;
   brickTypeId: string; customBrickName: string; quantity: number;
 }) => rpc<{ id: string; challan_no: string; new_customer: boolean }>("manager_save_challan", {
   p_id: p.id, p_customer_id: p.customerId, p_customer_name: p.customerName, p_driver_name: p.driverName,
-  p_brick_type_id: p.brickTypeId, p_custom_brick_name: p.customBrickName, p_quantity: p.quantity,
+  p_brick_type_id: p.brickTypeId, p_custom_brick_name: p.customBrickName, p_quantity: p.quantity, p_address: p.address,
 });
 
 export const fetchAttendanceToday = () => rpc<AttendanceDay>("manager_attendance_today");

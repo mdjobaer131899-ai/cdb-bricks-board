@@ -96,6 +96,7 @@ function EditEntryPage() {
   const [customerName, setCustomerName] = useState("");
   const [driverName, setDriverName] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [brickTypeId, setBrickTypeId] = useState("");
   const [customBrickName, setCustomBrickName] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -160,6 +161,7 @@ function EditEntryPage() {
     setCustomerName(e.customer?.name ?? "");
     setDriverName(e.driver_name ?? "");
     setVehicleNumber(e.vehicle_number ?? "");
+    setDeliveryAddress(e.delivery_address ?? "");
     setBrickTypeId(e.brick_type_id);
     setCustomBrickName(e.custom_brick_name ?? "");
     setQuantity(String(e.quantity));
@@ -297,6 +299,7 @@ function EditEntryPage() {
         total_amount: finalAmount,
         driver_name: driverName || null,
         vehicle_number: vehicleNumber || null,
+        delivery_address: deliveryAddress.trim() || null,
         notes: notes || null,
         ...(isAdmin ? { contract_id: contractId && contractId !== CASH_VALUE ? contractId : null } : {}),
         ...(isAdmin ? { opening_balance_id: hasOpening ? openingId : null } : {}),
@@ -504,6 +507,10 @@ function EditEntryPage() {
         <Card>
           <CardHeader className="pb-3"><CardTitle className="text-base">ডেলিভারি ও ইটের তথ্য</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label>ঠিকানা <span className="text-muted-foreground">(ঐচ্ছিক)</span></Label>
+              <Input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} disabled={fieldsDisabled} />
+            </div>
             <div className="space-y-1.5">
               <Label>গাড়ির মালিক/ড্রাইভার</Label>
               <Input value={driverName} onChange={(e) => setDriverName(e.target.value)} disabled={fieldsDisabled} />

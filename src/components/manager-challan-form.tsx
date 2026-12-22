@@ -26,6 +26,9 @@ export function ManagerChallanForm({ challanId }: { challanId?: string }) {
 
   const [customer, setCustomer] = useState("");
   const [driver, setDriver] = useState("");
+  const [address, setAddress] = useState("");
+  // until the address is typed by hand it follows the picked customer
+  const [ownAddress, setOwnAddress] = useState(false);
   const [brickId, setBrickId] = useState("");
   const [customBrick, setCustomBrick] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -41,6 +44,7 @@ export function ManagerChallanForm({ challanId }: { challanId?: string }) {
       id: c.id,
       value: (count.get(key(c.name)) ?? 0) > 1 ? `${c.name} (${c.phone || c.id.slice(0, 4)})` : c.name,
       sub: c.phone,
+      address: c.address,
     }));
   }, [optsQ.data]);
   const bricks = useMemo(() => sortBricks(optsQ.data?.bricks ?? []), [optsQ.data]);
@@ -50,6 +54,8 @@ export function ManagerChallanForm({ challanId }: { challanId?: string }) {
     if (loaded || !o || !optsQ.data) return;
     setCustomer(customers.find((c) => c.id === o.customer_id)?.value ?? o.customer_name ?? "");
     setDriver(o.driver_name ?? "");
+    setAddress(o.delivery_address ?? "");
+    setOwnAddress(true);
     setBrickId(o.brick_type_id);
     setCustomBrick(o.custom_brick_name ?? "");
     setQuantity(String(o.quantity));
@@ -57,6 +63,10 @@ export function ManagerChallanForm({ challanId }: { challanId?: string }) {
   }, [loaded, oldQ.data, optsQ.data, customers]);
 
   const known = customers.find((c) => key(c.value) === key(customer));
+  useEffect(() => {
+    if (loaded && !ownAddress) setAddress(known?.address ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [known?.id, ownAddress, loaded]);
   const brick = bricks.find((b) => b.id === brickId);
   const unit = unitOf(brick?.name);
   const qty = Number(quantity);
@@ -69,7 +79,7 @@ export function ManagerChallanForm({ challanId }: { challanId?: string }) {
       if (!(qty > 0)) throw new Error("পরিমাণ লিখুন");
       if (!Number.isInteger(qty)) throw new Error(unit === "ফুট" ? "আদলা পুরো ফুটে লিখুন (দশমিক নয়)" : "ইটের সংখ্যা পূর্ণ সংখ্যায় লিখুন");
       return saveMyChallan({
-        id: challanId ?? null, customerId: known?.id ?? null, customerName: customer, driverName: driver,
+        id: challanId ?? null, customerId: known?.id ?? null, customerName: customer, driverName: driver, address,
         brickTypeId: brick.id, customBrickName: customBrick, quantity: qty,
       });
     },
@@ -77,7 +87,7 @@ export function ManagerChallanForm({ challanId }: { challanId?: string }) {
       toast.success(`চালান ${r.challan_no} সেভ হয়েছে${r.new_customer ? " · নতুন গ্রাহক যোগ হয়েছে" : ""}`);
       if (!again) { navigate({ to: "/challans" }); return; }
       setLast(`${customer.trim()} · ${brick?.name} ${bn(qty)} ${unit}`);
-      setCustomer(""); setDriver(""); setQuantity(""); setCustomBrick("");
+      setCustomer(""); setDriver(""); setAddress(""); setOwnAddress(false); setQuantity(""); setCustomBrick("");
       window.scrollTo({ top: 0 });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -118,6 +128,11 @@ export function ManagerChallanForm({ challanId }: { challanId?: string }) {
               <UserPlus className="h-3.5 w-3.5" aria-hidden="true" /> নতুন গ্রাহক হিসেবে যোগ হবে
             </p>
           )}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="mc-address">ঠিকানা</Label>
+          <Input id="mc-address" className="h-11" value={address} placeholder="কোথায় যাবে (না থাকলে খালি রাখুন)" autoComplete="off"
+            onChange={(e) => { setOwnAddress(true); setAddress(e.target.value); }} />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="mc-driver">গাড়ির মালিক/ড্রাইভার</Label>

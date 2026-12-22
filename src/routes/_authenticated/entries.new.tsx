@@ -94,6 +94,7 @@ function NewEntryPage() {
   const [openingId, setOpeningId] = useState<string>("");
   const [driverName, setDriverName] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [brickTypeId, setBrickTypeId] = useState("");
   const [customBrickName, setCustomBrickName] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -250,6 +251,7 @@ function NewEntryPage() {
       sale_date: saleDate,
       driver_name: isAdmin ? (driverName || null) : null,
       vehicle_number: isAdmin ? (vehicleNumber || null) : null,
+      delivery_address: deliveryAddress.trim() || null,
       notes: p.note ?? (notes || null),
       created_by: me.user.id,
       // a booking truck or last season's advance has its own account and no pay mode
@@ -412,6 +414,10 @@ function NewEntryPage() {
         <Card>
           <CardHeader className="pb-3"><CardTitle className="text-base">ইটের তথ্য</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label>ঠিকানা <span className="text-muted-foreground">(ঐচ্ছিক)</span></Label>
+              <Input value={deliveryAddress} onChange={(e) => setDeliveryAddress(e.target.value)} placeholder="ইট কোথায় যাবে" />
+            </div>
             {isAdmin && (
               <>
                 <div className="space-y-1.5">
