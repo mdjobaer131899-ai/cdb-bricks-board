@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ADLA_NAMES } from "@/lib/brick-units";
 
 /**
- * Everything a manager's login may read or write (supabase/pending/manager_panel.sql). The database
+ * Everything a manager's login may read or write (migration manager_panel). The database
  * functions return no price, wage or balance, and a manager has no other way to the tables,
  * so the manager's pages must use only these.
  */

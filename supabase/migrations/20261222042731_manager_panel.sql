@@ -1,5 +1,3 @@
--- NOT APPLIED YET. Apply this first (the preview of feat/manager-panel needs it), then move it into
--- supabase/migrations with the version it was applied under.
 -- Manager panel, part 1 (only adds things; the old app keeps working).
 -- A manager writes challans (customer, driver, brick, quantity) and today's attendance of the
 -- daily workers through these functions. None of them returns a price, a wage or a balance.

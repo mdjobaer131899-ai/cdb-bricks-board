@@ -4,7 +4,7 @@ import { useCurrentUser } from "@/lib/use-current-user";
 
 /**
  * The pages a manager can be given, key = URL. Only these have a manager's version without
- * prices, dues and wages; the database gives a manager nothing else (supabase/pending/manager_panel.sql
+ * prices, dues and wages; the database gives a manager nothing else (migration manager_panel
  * and supabase/pending/manager_lockdown.sql). An older permission for another page is ignored.
  */
 export const PAGES: { key: string; label: string }[] = [
