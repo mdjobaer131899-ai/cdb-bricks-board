@@ -1,7 +1,7 @@
 -- Manager panel, part 1 (only adds things; the old app keeps working).
 -- A manager writes challans (customer, driver, brick, quantity) and today's attendance of the
 -- daily workers through these functions. None of them returns a price, a wage or a balance.
--- Part 2 (supabase/pending/manager_lockdown.sql) then closes the tables themselves.
+-- Part 2 (manager_lockdown) then closes the tables themselves.
 
 alter table public.worker_attendance add column if not exists check_in_at timestamptz;
 comment on column public.worker_attendance.check_in_at is 'when the manager ticked the worker in (server time)';

@@ -1,9 +1,6 @@
--- Manager panel, part 2. NOT APPLIED YET. Apply only after feat/manager-panel is live on main
--- (the older app reads these tables directly as a manager), then move this file into
--- supabase/migrations with the version it was applied under.
---
--- A manager now works only through the manager_* functions, so no table with a price, a wage,
--- a customer account or any money is readable or writable with a manager's login.
+-- Manager panel, part 2. A manager now works only through the manager_* functions, so no table
+-- with a price, a wage, a customer account or any money is readable or writable with a
+-- manager's login.
 
 -- used by some 80 policies as "any staff"; from now on that means the admin
 create or replace function private.has_any_role(_user_id uuid)
