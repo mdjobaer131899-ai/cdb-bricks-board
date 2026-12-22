@@ -226,7 +226,7 @@ function PermissionsDialog({ user, onClose }: { user: AppUser | null; onClose: (
     queryFn: async () => {
       const { data, error } = await supabase.from("page_permissions").select("page_key").eq("user_id", user!.id);
       if (error) throw error;
-      const s = new Set((data ?? []).map((r) => r.page_key));
+      const s = new Set((data ?? []).map((r) => r.page_key).filter((k) => PAGES.some((p) => p.key === k)));
       setSel(s);
       return s;
     },

@@ -5,6 +5,7 @@ import { Loader2, Save, CheckCircle2, Trash2, Calculator, FileText, Lock, Wallet
 import { ProcessStepBar } from "@/components/process-step-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NameCombo } from "@/components/ui/name-combo";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -16,8 +17,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { sdb } from "@/lib/season-db";
-import { fetchActiveBrickTypes } from "@/lib/sales-queries";
+import { fetchActiveBrickTypes, fetchAllCustomers } from "@/lib/sales-queries";
 import { useCurrentUser } from "@/lib/use-current-user";
+import { ManagerChallanForm } from "@/components/manager-challan-form";
 import { isoDate, bn } from "@/lib/format";
 import { fetchBookings, isOpen } from "@/lib/bookings";
 import { PAY_MODES, PAY_MODE_LABEL, type PayMode, discountLabel, fetchCustomerBalance, fetchCustomerDiscount } from "@/lib/customer-account";
@@ -33,7 +35,7 @@ const CONTRACT_TYPE_LABEL: Record<string, string> = {
 
 export const Route = createFileRoute("/_authenticated/entries/$id/edit")({
   head: () => ({ meta: [{ title: "এন্ট্রি এডিট — CDB Bricks" }] }),
-  component: EditEntryPage,
+  component: RolePage,
 });
 
 const BRICK_ORDER = [
@@ -48,6 +50,14 @@ const BRICK_ORDER = [
 const ADLA_NAMES = new Set(["১ নং আদলা", "২ নং আদলা", "মিক্সার আদলা"]);
 const OTHERS_NAME = "অন্যান্য";
 
+/** a manager gets his own page (no money on it); the admin's page below is not even loaded */
+function RolePage() {
+  const { id } = Route.useParams();
+  const { data: me, loading } = useCurrentUser();
+  if (loading && !me) return null;
+  return me?.role === "admin" ? <EditEntryPage /> : <ManagerChallanForm key={id} challanId={id} />;
+}
+
 function EditEntryPage() {
   const { id } = Route.useParams();
   const navigate = useNavigate();
@@ -60,7 +70,7 @@ function EditEntryPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("sales_entries")
-        .select("*, customer:customers(id, name)")
+        .select("*, customer:customers(id, name, phone, created_by)")
         .eq("id", id)
         .single();
       if (error) throw error;
@@ -103,7 +113,13 @@ function EditEntryPage() {
   const [priceTouched, setPriceTouched] = useState(false);
 
   // the customer's fixed-price bookings that hold this brick type (lib/bookings.ts)
-  const customerId = entryQ.data?.customer_id;
+  // while it waits for approval the admin may put the challan on the right customer (a manager
+  // can type a name wrongly, which makes a new customer)
+  const [newCustomer, setNewCustomer] = useState<{ id: string; name: string } | null>(null);
+  const [pickCustomer, setPickCustomer] = useState(false);
+  const [customerText, setCustomerText] = useState("");
+  const customerId = newCustomer?.id ?? entryQ.data?.customer_id;
+  const customersQ = useQuery({ queryKey: ["customers-all"], queryFn: fetchAllCustomers, enabled: isAdmin && pickCustomer });
   const bookingsQ = useQuery({
     queryKey: ["bookings", customerId],
     enabled: !!customerId && isAdmin,
@@ -210,6 +226,28 @@ function EditEntryPage() {
   const lockedForAdminApproval = isAdmin && isPending;
   const fieldsDisabled = !canEdit || lockedForAdminApproval;
 
+  const isNewCustomer = !!entry?.customer && !entry.customer.phone && entry.customer.created_by === entry.created_by && entry.created_by !== me?.user.id;
+  const nameCount = new Map<string, number>();
+  for (const c of customersQ.data ?? []) nameCount.set(c.name, (nameCount.get(c.name) ?? 0) + 1);
+  const customerOptions = (customersQ.data ?? []).map((c) => ({
+    id: c.id, name: c.name, sub: c.phone,
+    value: (nameCount.get(c.name) ?? 0) > 1 ? `${c.name} (${c.phone || c.id.slice(0, 4)})` : c.name,
+  }));
+  /** another customer has other bookings, old dues and advance money, so those are picked again */
+  function chooseCustomer(text: string) {
+    setCustomerText(text);
+    const c = customerOptions.find((o) => o.value === text);
+    if (!c || c.id === customerId) return;
+    setNewCustomer({ id: c.id, name: c.name });
+    setCustomerName(c.name);
+    setContractId(CASH_VALUE);
+    setOpeningId("");
+    setPayMode("");
+    setCashReceived("");
+    setPickCustomer(false);
+    setCustomerText("");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!entry || !me) return;
@@ -288,6 +326,11 @@ function EditEntryPage() {
 
   async function handleApprove() {
     if (!entry || !me || !isAdmin) return;
+    if (needsPay && !payMode) {
+      toast.error("টাকা কীভাবে — নগদ, অগ্রিম থেকে না বাকিতে, বেছে নিন");
+      setConfirmApprove(false);
+      return;
+    }
     if (needsPay && payMode === "cash" && !(Number(cashReceived) > 0)) {
       toast.error("কত টাকা নগদ পেলেন, লিখুন");
       setConfirmApprove(false);
@@ -320,6 +363,7 @@ function EditEntryPage() {
     const { error } = await supabase
       .from("sales_entries")
       .update({
+        ...(newCustomer ? { customer_id: newCustomer.id } : {}),
         status: "approved",
         approved_by: me.user.id,
         approved_at: new Date().toISOString(),
@@ -403,7 +447,7 @@ function EditEntryPage() {
         <h2 className="text-xl font-bold tracking-tight md:text-2xl">এন্ট্রি এডিট</h2>
         <p className="text-sm text-muted-foreground">
           {lockedForAdminApproval
-            ? "অনুমোদনের জন্য শুধু টাকার পরিমান বসান। অনুমোদনের পরে সব ফিল্ড পরিবর্তন করা যাবে।"
+            ? "দাম আর টাকা কীভাবে (নগদ, অগ্রিম না বাকি) বসিয়ে অনুমোদন দিন। অনুমোদনের পরে সব ফিল্ড পরিবর্তন করা যাবে।"
             : "এডমিন অনুমোদনের আগ পর্যন্ত পরিবর্তন করা যাবে"}
         </p>
       </div>
@@ -436,7 +480,23 @@ function EditEntryPage() {
             <div className="space-y-1.5">
               <Label>গ্রাহকের নাম</Label>
               <Input value={customerName} readOnly disabled aria-describedby="customer-name-help" />
-              <p id="customer-name-help" className="text-xs text-muted-foreground">গ্রাহকের নাম বদলাতে গ্রাহক পাতায় যান।</p>
+              {lockedForAdminApproval && !newCustomer && isNewCustomer && (
+                <p className="rounded-lg bg-info/10 px-3 py-2 text-sm font-semibold text-info">নতুন গ্রাহক: ম্যানেজার এই নামে নতুন যোগ করেছেন। নামটা ঠিক আছে কিনা দেখে নিন।</p>
+              )}
+              {lockedForAdminApproval ? (
+                pickCustomer ? (
+                  <div className="space-y-1.5 pt-1">
+                    <Label>আসল গ্রাহক কে?</Label>
+                    <NameCombo value={customerText} onChange={chooseCustomer} options={customerOptions} placeholder="নাম লিখে তালিকা থেকে বেছে নিন" emptyText="এই নামে কেউ নেই" />
+                    <button type="button" className="text-sm font-bold text-primary" onClick={() => { setPickCustomer(false); setCustomerText(""); }}>থাক, বদলাব না</button>
+                  </div>
+                ) : (
+                  <button type="button" className="text-sm font-bold text-primary" onClick={() => setPickCustomer(true)}>অন্য গ্রাহক বেছে নিন</button>
+                )
+              ) : (
+                <p id="customer-name-help" className="text-xs text-muted-foreground">গ্রাহকের নাম বদলাতে গ্রাহক পাতায় যান।</p>
+              )}
+              {newCustomer && <p className="text-xs text-muted-foreground">অনুমোদন দিলে চালানটি {newCustomer.name}-এর হিসাবে যাবে। ভুল নামের গ্রাহক গ্রাহক পাতা থেকে মুছে দিতে পারেন।</p>}
             </div>
           </CardContent>
         </Card>
@@ -445,7 +505,7 @@ function EditEntryPage() {
           <CardHeader className="pb-3"><CardTitle className="text-base">ডেলিভারি ও ইটের তথ্য</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>ড্রাইভারের নাম</Label>
+              <Label>গাড়ির মালিক/ড্রাইভার</Label>
               <Input value={driverName} onChange={(e) => setDriverName(e.target.value)} disabled={fieldsDisabled} />
             </div>
             <div className="space-y-1.5">
@@ -591,7 +651,7 @@ function EditEntryPage() {
                 <Select value={payMode || "none"} onValueChange={(v) => setPayMode(v === "none" ? "" : (v as PayMode))}>
                   <SelectTrigger><SelectValue placeholder="বেছে নিন" /></SelectTrigger>
                   <SelectContent>
-                    {!payMode && <SelectItem value="none">— বলা নেই (বাকি ধরা হবে) —</SelectItem>}
+                    {!payMode && <SelectItem value="none">{isPending ? "— বেছে নিন —" : "— বলা নেই (বাকি ধরা হবে) —"}</SelectItem>}
                     {PAY_MODES.map((m) => (
                       <SelectItem key={m.value} value={m.value}>{m.label} — {m.hint}</SelectItem>
                     ))}

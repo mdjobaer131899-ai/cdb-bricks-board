@@ -216,8 +216,9 @@ function TasksPanel({ s, rows, loans }: { s: KilnSnapshot; rows: CashHistoryRow[
       search: { tab: "loans" },
     });
   }
-  if (attRoutine?.enabled && dhakaHM() >= hm(attRoutine.at_time) && dailyToday > 0 && !attDone) {
-    tasks.push({ id: "attendance-today", tone: "amber", text: "আজকের হাজিরা দিন", sub: `ডেলি শ্রমিক ${bn(dailyToday)} জন · সহকারীকে বলুন কে কে আসেনি`, run: () => askAi("attendance") });
+  // shown even with the routine off: a day left open counts everyone as present
+  if (dhakaHM() >= hm(attRoutine?.at_time ?? "15:00") && dailyToday > 0 && !attDone) {
+    tasks.push({ id: "attendance-today", tone: "amber", text: "আজকের হাজিরা শেষ হয়নি", sub: `ডেলি শ্রমিক ${bn(dailyToday)} জন · শেষ না করলে টিক ছাড়া সবাই উপস্থিত ধরা হবে`, run: () => askAi("attendance") });
   }
   if (pending > 0) tasks.push({ id: "approvals", tone: "amber", text: `${bn(pending)}টি চালান অনুমোদন বাকি`, sub: "দাম বসিয়ে অনুমোদন দিন", to: "/approvals" });
   if (closesQ.isSuccess && hour >= 17 && hadLines(s.today) && !closed.has(s.today)) {

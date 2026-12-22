@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/gemini-call")({
             .from("user_roles")
             .select("role")
             .eq("user_id", u.user.id)
-            .in("role", ["admin", "manager"])
+            .eq("role", "admin")
             .limit(1)
             .maybeSingle();
           if (!roleRow) return json({ error: "আপনার অনুমতি নেই।" }, 403);

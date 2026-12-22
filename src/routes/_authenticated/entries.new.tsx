@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { sdb } from "@/lib/season-db";
 import { fetchAllCustomers, fetchActiveBrickTypes } from "@/lib/sales-queries";
 import { useCurrentUser } from "@/lib/use-current-user";
+import { ManagerChallanForm } from "@/components/manager-challan-form";
 import { fetchCustomerOpeningDues, OPENING_NONE, PIECES_PER_TRUCK, openingDueLabel, piecesLabel } from "@/lib/opening-adjust";
 import { bn, isoDate } from "@/lib/format";
 import { fetchBookings, isOpen } from "@/lib/bookings";
@@ -25,7 +26,7 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/entries/new")({
   head: () => ({ meta: [{ title: "নতুন বিক্রয় এন্ট্রি — CDB Bricks" }] }),
-  component: NewEntryPage,
+  component: RolePage,
 });
 
 const BRICK_ORDER = [
@@ -55,6 +56,13 @@ async function generateNextChallanNo(date?: string): Promise<string> {
   const d = new Date();
   const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
   return `CDB-${ymd}-001`;
+}
+
+/** a manager gets his own page (no money on it); the admin's page below is not even loaded */
+function RolePage() {
+  const { data: me, loading } = useCurrentUser();
+  if (loading && !me) return null;
+  return me?.role === "admin" ? <NewEntryPage /> : <ManagerChallanForm />;
 }
 
 function NewEntryPage() {
@@ -407,7 +415,7 @@ function NewEntryPage() {
             {isAdmin && (
               <>
                 <div className="space-y-1.5">
-                  <Label>ড্রাইভারের নাম</Label>
+                  <Label>গাড়ির মালিক/ড্রাইভার</Label>
                   <Input value={driverName} onChange={(e) => setDriverName(e.target.value)} placeholder="যেমন: করিম মিয়া" />
                 </div>
                 <div className="space-y-1.5">

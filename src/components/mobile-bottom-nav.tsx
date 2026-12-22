@@ -1,8 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { FileCheck2, Home, Plus, Settings, Sparkles } from "lucide-react";
+import { CalendarCheck, FileCheck2, Home, Plus, Settings, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { bn } from "@/lib/format";
+import { usePageAccess } from "@/lib/page-permissions";
 import { useCurrentUser } from "@/lib/use-current-user";
 import { supabase } from "@/integrations/supabase/client";
 import { OPEN_AI_CHAT_EVENT } from "@/components/ai-assistant-fab";
@@ -11,6 +12,7 @@ import { OPEN_QUICK_ENTRY_EVENT } from "@/components/quick-entry";
 /**
  * মোবাইলের নিচের মেনু: হোম · চালান · + নতুন এন্ট্রি (মাঝে, বড়) · AI · সেটিংস
  * "+" যেকোনো পাতা থেকে নতুন এন্ট্রির তালিকা খোলে (quick-entry.tsx)।
+ * ম্যানেজারের: হোম · চালান · + (সোজা নতুন চালান) · হাজিরা · সেটিংস।
  * রিপোর্ট হোমের "সব মেনু"-তে আছে। চালানের কোণায় অনুমোদন বাকি চালানের সংখ্যা ভাসে।
  */
 export function MobileBottomNav() {
@@ -18,10 +20,11 @@ export function MobileBottomNav() {
   const { data } = useCurrentUser();
   const role = data?.role;
   const isAdmin = role === "admin";
+  const { can } = usePageAccess();
 
   const pendingQ = useQuery({
     queryKey: ["pending-challans-count"],
-    enabled: !!role,
+    enabled: isAdmin,
     refetchInterval: 60_000,
     queryFn: async () => {
       const { count, error } = await supabase
@@ -74,6 +77,32 @@ export function MobileBottomNav() {
       </Link>
     );
   };
+
+  if (!isAdmin) {
+    // no money pages, assistant or quick entry for a manager; a page he may not open is left out
+    const items = [
+      left[0],
+      ...(can("/challans") ? [left[1]] : []),
+      null,
+      ...(can("/daily-workers") ? [{ title: "হাজিরা", url: "/daily-workers", icon: CalendarCheck, badge: 0 }] : []),
+      right[0],
+    ];
+    return (
+      <nav aria-label="প্রধান মেনু" className="fixed bottom-0 left-0 right-0 z-40 border-t bg-card md:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="flex items-end px-1 pb-1.5 pt-1 [&>*]:flex-1">
+          {items.map((it) => it ? renderLink(it) : can("/entries/new") ? (
+            <Link key="new" to="/entries/new" aria-label="নতুন চালান" className="flex flex-col items-center gap-1">
+              <span className="-mt-7 grid h-[60px] w-[60px] place-items-center rounded-[20px] border-4 border-background bg-primary text-primary-foreground shadow-lg transition active:scale-95">
+                <Plus className="h-8 w-8" strokeWidth={2.4} aria-hidden="true" />
+              </span>
+              <span className="text-[12px] font-bold text-foreground">নতুন</span>
+            </Link>
+          ) : null)}
+        </div>
+      </nav>
+    );
+  }
 
   return (
     <nav

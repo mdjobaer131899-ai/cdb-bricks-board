@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ManagerAttendance } from "@/components/manager-attendance";
 import { StaffLedgerPage } from "@/components/staff-ledger-page";
+import { useCurrentUser } from "@/lib/use-current-user";
 
 export const Route = createFileRoute("/_authenticated/daily-workers")({
   head: () => ({
@@ -12,5 +14,12 @@ export const Route = createFileRoute("/_authenticated/daily-workers")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <StaffLedgerPage mode="daily" />,
+  component: DailyWorkersPage,
 });
+
+/** a manager only ticks today's attendance; wages and dues are the admin's page */
+function DailyWorkersPage() {
+  const { data: me, loading } = useCurrentUser();
+  if (loading && !me) return null;
+  return me?.role === "admin" ? <StaffLedgerPage mode="daily" /> : <ManagerAttendance />;
+}

@@ -34,7 +34,7 @@ function Index() {
     );
   }
   if (data.role === "admin") return <AdminDashboard navGrid={<NavGrid />} />;
-  if (data.role === "manager") return <ManagerDashboard navGrid={<NavGrid />} />;
+  if (data.role === "manager") return <ManagerDashboard />;
   return <PendingRoleState onRetry={refetch} />;
 }
 

@@ -12,6 +12,7 @@ import {
 import { RecentSalesTable } from "@/components/recent-sales-table";
 import { fetchSales, type SaleRow } from "@/lib/sales-queries";
 import { useCurrentUser } from "@/lib/use-current-user";
+import { ManagerChallanList } from "@/components/manager-challan-list";
 import { supabase } from "@/integrations/supabase/client";
 import { sdb } from "@/lib/season-db";
 import { isoDate } from "@/lib/format";
@@ -23,8 +24,15 @@ export const Route = createFileRoute("/_authenticated/challans/")({
       { name: "description", content: "তারিখ অনুযায়ী বিক্রয় চালানের তালিকা।" },
     ],
   }),
-  component: ChallansPage,
+  component: RolePage,
 });
+
+/** a manager gets his own page (no money on it); the admin's page below is not even loaded */
+function RolePage() {
+  const { data: me, loading } = useCurrentUser();
+  if (loading && !me) return null;
+  return me?.role === "admin" ? <ChallansPage /> : <ManagerChallanList />;
+}
 
 function ChallansPage() {
   const { data: me } = useCurrentUser();

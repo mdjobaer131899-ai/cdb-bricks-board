@@ -1,88 +1,56 @@
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FileText, Clock, CheckCircle2, Package, Plus, Zap } from "lucide-react";
-import { StatCard } from "@/components/stat-card";
-import { DateRangeFilter, type DateRange } from "@/components/date-range-filter";
-import { RecentSalesTable } from "@/components/recent-sales-table";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { fetchSales } from "@/lib/sales-queries";
-import { bn, isoDate } from "@/lib/format";
-import { useCurrentUser } from "@/lib/use-current-user";
+import { CalendarCheck, FilePlus2 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
-import { DashboardToday } from "@/components/dashboard-today";
+import { ManagerChallanRows } from "@/components/manager-challan-list";
+import { bnDate, todayBD } from "@/lib/format";
+import { usePageAccess } from "@/lib/page-permissions";
+import { useCurrentUser } from "@/lib/use-current-user";
 
+const TILE = "flex min-h-[128px] flex-col items-center justify-center gap-3 rounded-2xl border bg-card p-3 text-center transition active:scale-95";
 
-const actions = [
-  { to: "/entries/new" as const, label: "নতুন এন্ট্রি", icon: Plus, tone: "from-primary/15 to-primary/5 text-primary" },
-  { to: "/challans" as const, label: "চালান তালিকা", icon: FileText, tone: "from-info/15 to-info/5 text-info" },
-];
-
-export function ManagerDashboard({ navGrid }: { navGrid?: React.ReactNode }) {
+/** the manager's home: his two jobs and today's own challans */
+export function ManagerDashboard() {
   const { data: me } = useCurrentUser();
-  const today = useMemo(() => new Date(), []);
-  const [range, setRange] = useState<DateRange>({ from: today, to: today });
-  const from = isoDate(range.from);
-  const to = isoDate(range.to);
-
-  const q = useQuery({
-    queryKey: ["sales", "mine", me?.user.id, from, to],
-    enabled: !!me?.user.id,
-    queryFn: () => fetchSales({ from, to, createdBy: me!.user.id }),
-  });
-
-  const sales = q.data ?? [];
-  const loading = q.isLoading;
-
-  const stats = useMemo(() => ({
-    total: sales.length,
-    pending: sales.filter((e) => e.status === "pending").length,
-    approved: sales.filter((e) => e.status === "approved").length,
-    bricks: sales.reduce((s, e) => s + e.quantity, 0),
-  }), [sales]);
+  const { can } = usePageAccess();
+  const today = todayBD();
+  const challan = can("/entries/new");
+  const list = can("/challans") || challan;
+  const attendance = can("/daily-workers");
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2 rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-background to-warning/10 p-4 shadow-elegant">
-        <div className="flex items-center gap-3">
-          <BrandLogo className="h-14 w-14 shrink-0 drop-shadow-md" />
-          <div className="min-w-0 flex-1">
-            <h1 className="bg-gradient-to-r from-[#e85d3a] via-[#f7931e] to-[#c2410c] bg-clip-text text-2xl font-extrabold leading-tight tracking-tight text-transparent sm:text-3xl">
-              সি ডি বি ব্রিকস
-            </h1>
-            <p className="text-xs font-medium text-muted-foreground sm:text-sm">কাপাসিয়া, গাজীপুর</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              {me?.fullName} — আজ {today.toLocaleDateString("bn-BD", { day: "2-digit", month: "long", year: "numeric" })}
-            </p>
-          </div>
+    <div className="mx-auto max-w-xl space-y-5">
+      <header className="flex items-center gap-3">
+        <BrandLogo className="h-12 w-12 shrink-0" />
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-extrabold">সি ডি বি ব্রিকস</h1>
+          <p className="truncate text-sm text-muted-foreground">{me?.fullName ? `${me.fullName} · ` : ""}{bnDate(today)}</p>
         </div>
-      </div>
+      </header>
 
-      {navGrid}
-
-      <DashboardToday showCash={false} />
-
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {loading ? (
-          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[68px] rounded-xl" />)
-        ) : (
-          <>
-            <StatCard label="আমার এন্ট্রি" value={bn(stats.total)} icon={FileText} tone="primary" />
-            <StatCard label="অপেক্ষমাণ" value={bn(stats.pending)} icon={Clock} tone="warning" badge={stats.pending} />
-            <StatCard label="অনুমোদিত" value={bn(stats.approved)} icon={CheckCircle2} tone="success" />
-            <StatCard label="মোট ইট" value={bn(stats.bricks)} icon={Package} tone="info" />
-          </>
+      <div className="grid grid-cols-2 gap-3">
+        {challan && (
+          <Link to="/entries/new" className={TILE}>
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary"><FilePlus2 className="h-7 w-7" aria-hidden="true" /></span>
+            <span className="text-[17px] font-bold">নতুন চালান</span>
+          </Link>
+        )}
+        {attendance && (
+          <Link to="/daily-workers" className={TILE}>
+            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-success/10 text-success"><CalendarCheck className="h-7 w-7" aria-hidden="true" /></span>
+            <span className="text-[17px] font-bold">আজকের হাজিরা</span>
+          </Link>
         )}
       </div>
+      {!list && !attendance && (
+        <p className="rounded-2xl border p-6 text-center text-sm text-muted-foreground">এখনো কোনো পাতার অনুমতি দেওয়া হয়নি। মালিকের সাথে যোগাযোগ করুন।</p>
+      )}
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">আমার সাম্প্রতিক এন্ট্রি</h2>
-          <DateRangeFilter value={range} onChange={setRange} />
-        </div>
-        <RecentSalesTable entries={sales} loading={loading} title="আমার সাম্প্রতিক এন্ট্রি" subtitle="নির্বাচিত পরিসর" />
-      </section>
+      {list && (
+        <section className="space-y-2">
+          <h2 className="text-[17px] font-bold">আজকের চালান</h2>
+          <ManagerChallanRows date={today} />
+        </section>
+      )}
     </div>
   );
 }

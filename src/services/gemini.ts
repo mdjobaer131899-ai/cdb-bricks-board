@@ -12,6 +12,7 @@ import { DAMAGE_REASONS } from "@/lib/production";
 import { PIECES_PER_TRUCK } from "@/lib/opening-adjust";
 import { PAGE_LINKS, navIntent, pageByKey, type PageLink } from "@/lib/page-catalog";
 import { savePotCount } from "@/lib/pots";
+import { saveDayMarks } from "@/lib/attendance";
 import { MISC_PREFIX, MONEY_HEADS, moneyHead, supplierHead, type MoneyKey } from "@/lib/money-heads";
 import { checkVekuDay, type VekuDayInput } from "@/lib/veku-save";
 import {
@@ -3520,15 +3521,12 @@ export const saveAiActionToDatabase = async (
       const marks: AttendanceMark[] = Array.isArray(d.marks) ? d.marks : [];
       const ids = marks.map((m) => m.workerId).filter(Boolean);
       if (ids.length) {
-        const { error: delErr } = await (supabase as any).from("worker_attendance").delete().eq("date", entryDate).in("worker_id", ids);
-        if (delErr) throw new Error(delErr.message);
-        const rows = marks
-          .filter((m) => m.status !== "present")
-          .map((m) => ({ worker_id: m.workerId, date: entryDate, present: m.status !== "absent", is_half_day: m.status === "half", note: "AI সহকারী থেকে", created_by: userId }));
-        if (rows.length) {
-          const { error } = await (supabase as any).from("worker_attendance").insert(rows);
-          if (error) throw new Error(error.code === "23505" ? "এই দিনের কারো হাজিরা অ্যাডমিন আগেই দিয়েছেন, বদলাতে অ্যাডমিনকে বলুন।" : error.message);
-        }
+        await saveDayMarks(
+          entryDate,
+          marks.filter((m) => m.workerId).map((m) => ({ id: m.workerId, present: m.status !== "absent", half: m.status === "half" })),
+          userId,
+          "AI সহকারী থেকে",
+        );
       }
       // the day is checked, so the 3 pm reminder stops for it
       await (supabase as any).from("agent_checkins").upsert(

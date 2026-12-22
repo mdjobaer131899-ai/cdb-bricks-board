@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { sdb } from "@/lib/season-db";
 import { useCurrentUser } from "@/lib/use-current-user";
+import { ManagerChallanList } from "@/components/manager-challan-list";
 import { InvoiceDocument, type InvoiceData } from "@/components/invoice-document";
 import { shareNodeAsImage, downloadNodeAsImage, printNode } from "@/lib/share-invoice";
 import { openWhatsApp } from "@/lib/whatsapp";
@@ -14,8 +15,15 @@ import { challanPayLabel } from "@/lib/customer-account";
 
 export const Route = createFileRoute("/_authenticated/challans/$id")({
   head: () => ({ meta: [{ title: "চালান ডিটেইলস — CDB Bricks" }] }),
-  component: ChallanDetailPage,
+  component: RolePage,
 });
+
+/** a manager gets his own page (no money on it); the admin's page below is not even loaded */
+function RolePage() {
+  const { data: me, loading } = useCurrentUser();
+  if (loading && !me) return null;
+  return me?.role === "admin" ? <ChallanDetailPage /> : <ManagerChallanList />;
+}
 
 function ChallanDetailPage() {
   const { id } = Route.useParams();
@@ -66,7 +74,7 @@ function ChallanDetailPage() {
   const unitLabel = isAdla ? "ফুট" : "পিস";
 
   const deliverLines = [
-    entry.driver_name ? `ড্রাইভার: ${entry.driver_name}` : "",
+    entry.driver_name ? `গাড়ির মালিক/ড্রাইভার: ${entry.driver_name}` : "",
     entry.vehicle_number ? `গাড়ি: ${entry.vehicle_number}` : "",
   ].filter(Boolean);
 

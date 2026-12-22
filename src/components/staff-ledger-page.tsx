@@ -13,7 +13,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { StatCard } from "@/components/stat-card";
 import { supabase } from "@/integrations/supabase/client";
 import { sdb } from "@/lib/season-db";
-import { bn, bnDate, isoDate } from "@/lib/format";
+import { bn, bnDate, bnTime, isoDate } from "@/lib/format";
+import { saveDayMarks } from "@/lib/attendance";
 import { useCurrentUser } from "@/lib/use-current-user";
 import { printTable } from "@/lib/print-table";
 import { toast } from "sonner";
@@ -202,19 +203,9 @@ export function StaffLedgerPage({ mode }: { mode: Mode }) {
     setHalf(new Set(on.filter((w) => markOn(w.id, d)?.is_half_day).map((w) => w.id)));
     setAttOpen(true);
   };
-  /** writes one day's marks for these workers: only absent / half days get a row */
+  /** writes one day's marks for these workers; an arrival time the manager ticked is kept */
   const writeDay = async (d: string, list: Array<{ id: string; present: boolean; half: boolean }>) => {
-    const wIds = list.map((x) => x.id);
-    if (!wIds.length) return;
-    const { error: dErr } = await supabase.from("worker_attendance").delete().eq("date", d).in("worker_id", wIds);
-    if (dErr) throw dErr;
-    const rows = list.filter((x) => !x.present || x.half)
-      .map((x) => ({ worker_id: x.id, date: d, present: x.present, is_half_day: x.present && x.half, created_by: me!.user.id }));
-    if (rows.length) {
-      const { error } = await supabase.from("worker_attendance").insert(rows as any);
-      // RLS lets only an admin or the row's writer remove a row; then the old one is still there
-      if (error) throw (error as any).code === "23505" ? new Error("এই দিনের হাজিরা অ্যাডমিন দিয়েছেন — বদলাতে অ্যাডমিনকে বলুন") : error;
-    }
+    await saveDayMarks(d, list, me!.user.id);
   };
   const saveAtt = useMutation({
     mutationFn: async () => {
@@ -365,6 +356,7 @@ export function StaffLedgerPage({ mode }: { mode: Mode }) {
                         <Checkbox aria-label={`${w.name} আজ উপস্থিত`} className="h-7 w-7" checked={inToday} disabled={toggleToday.isPending}
                           onCheckedChange={(c) => toggleToday.mutate({ id: w.id, present: !!c })} />
                         <span className={`text-[10.5px] font-bold ${inToday ? "text-success" : "text-destructive"}`}>{inToday ? (mk?.is_half_day ? "হাফ" : "আজ আছে") : "আজ নেই"}</span>
+                        {inToday && mk?.check_in_at && <span className="text-[10.5px] text-muted-foreground">{bnTime(mk.check_in_at)}</span>}
                       </label>
                     )}
                     <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setDetail(w)}>
@@ -560,7 +552,7 @@ export function StaffLedgerPage({ mode }: { mode: Mode }) {
               {activeOn(attDate).map((w) => (
                 <label key={w.id} className={`flex items-center gap-3 rounded-lg border p-2 ${present.has(w.id) ? "" : "border-destructive/40 bg-destructive/5"}`}>
                   <Checkbox className="h-6 w-6" checked={present.has(w.id)} onCheckedChange={(c) => { const n = new Set(present); c ? n.add(w.id) : n.delete(w.id); setPresent(n); }} />
-                  <span className="flex-1">{w.name}{!present.has(w.id) && <span className="ml-1 text-xs text-destructive">অনুপস্থিত</span>}</span>
+                  <span className="flex-1">{w.name}{!present.has(w.id) ? <span className="ml-1 text-xs text-destructive">অনুপস্থিত</span> : markOn(w.id, attDate)?.check_in_at ? <span className="ml-1 text-xs text-muted-foreground">{bnTime(markOn(w.id, attDate).check_in_at)}</span> : null}</span>
                   <span onClick={(e) => e.preventDefault()} className="flex items-center gap-1 text-xs">
                     <Checkbox checked={present.has(w.id) && half.has(w.id)} onCheckedChange={(c) => { const n = new Set(half); c ? n.add(w.id) : n.delete(w.id); setHalf(n); if (c) setPresent(new Set(present).add(w.id)); }} /> হাফ
                   </span>
@@ -581,6 +573,7 @@ export function StaffLedgerPage({ mode }: { mode: Mode }) {
           {detail && (() => {
             const s = stats.get(detail.id)!;
             const marks = (attQ.data ?? []).filter((a: any) => a.worker_id === detail.id && (a.present === false || a.is_half_day)).sort((a, b) => b.date.localeCompare(a.date));
+            const arrivals = (attQ.data ?? []).filter((a: any) => a.worker_id === detail.id && a.check_in_at).sort((a, b) => b.date.localeCompare(a.date));
             const pays = (payQ.data ?? []).filter((p) => p.worker_id === detail.id);
             return (
               <div className="space-y-3 text-sm">
@@ -593,9 +586,11 @@ export function StaffLedgerPage({ mode }: { mode: Mode }) {
                   <div><b>হাজিরা:</b> {fmtDays(s)}{detail.join_date ? ` — ${bnDate(detail.join_date)} থেকে প্রতিদিন উপস্থিত ধরা` : ""}</div>
                   <div className="mt-1"><b>অনুপস্থিত / হাফ দিন:</b> {marks.length === 0 ? "নেই" : <ul className="mt-1 space-y-1">{marks.map((a: any) => (
                     <li key={a.id} className="flex items-center justify-between rounded border px-2 py-1">
-                      <span>{bnDate(a.date)} — {a.is_half_day ? "হাফ দিন" : "আসেনি"}</span>
+                      <span>{bnDate(a.date)} — {a.is_half_day ? "হাফ দিন" : "আসেনি"}{a.check_in_at ? ` · ${bnTime(a.check_in_at)}` : ""}</span>
                       <Button size="sm" variant="ghost" aria-label="মুছুন (উপস্থিত ধরা হবে)" onClick={() => confirm("এই দিন উপস্থিত ধরবেন?") && delAbs.mutate(a.id)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
                     </li>))}</ul>}</div>
+                  {arrivals.length > 0 && <div className="mt-2"><b>কখন এসেছে:</b> <ul className="mt-1 grid max-h-40 grid-cols-2 gap-x-3 overflow-y-auto">{arrivals.map((a: any) => (
+                    <li key={a.id}>{bnDate(a.date)} · {bnTime(a.check_in_at)}</li>))}</ul></div>}
                 </div>}
                 {mode === "salary" && (() => {
                   const abs = marks;

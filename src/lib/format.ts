@@ -38,3 +38,15 @@ export const bnDateTime = (d: string | Date) => {
     minute: "2-digit",
   });
 };
+
+/** ঢাকা সময় অনুযায়ী ঘড়ির সময়, যেমন "সকাল ৭:৪২" */
+export const bnTime = (d: string | Date | null | undefined) => {
+  if (!d) return "";
+  const date = typeof d === "string" ? new Date(d) : d;
+  if (isNaN(date.getTime())) return "";
+  const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .format(date).split(":").map(Number);
+  const part = h < 4 ? "রাত" : h < 6 ? "ভোর" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত";
+  const two = m < 10 ? `০${bn(m)}` : bn(m);
+  return `${part} ${bn(h % 12 || 12)}:${two}`;
+};

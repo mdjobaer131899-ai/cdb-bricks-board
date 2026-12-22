@@ -3164,6 +3164,7 @@ export type Database = {
       worker_attendance: {
         Row: {
           advance_paid: number
+          check_in_at: string | null
           created_at: string
           created_by: string | null
           date: string
@@ -3176,6 +3177,7 @@ export type Database = {
         }
         Insert: {
           advance_paid?: number
+          check_in_at?: string | null
           created_at?: string
           created_by?: string | null
           date?: string
@@ -3188,6 +3190,7 @@ export type Database = {
         }
         Update: {
           advance_paid?: number
+          check_in_at?: string | null
           created_at?: string
           created_by?: string | null
           date?: string
@@ -3512,6 +3515,27 @@ export type Database = {
       }
     }
     Functions: {
+      manager_attendance_today: { Args: never; Returns: Json }
+      manager_challan_options: { Args: never; Returns: Json }
+      manager_delete_challan: { Args: { p_id: string }; Returns: undefined }
+      manager_finish_attendance: { Args: never; Returns: Json }
+      manager_mark_attendance: {
+        Args: { p_half: boolean; p_present: boolean; p_worker_id: string }
+        Returns: Json
+      }
+      manager_my_challans: { Args: { p_date?: string; p_id?: string }; Returns: Json }
+      manager_save_challan: {
+        Args: {
+          p_brick_type_id: string
+          p_custom_brick_name: string
+          p_customer_id: string
+          p_customer_name: string
+          p_driver_name: string
+          p_id: string
+          p_quantity: number
+        }
+        Returns: Json
+      }
       sync_pot_day: {
         Args: { _date: string; _mill: string }
         Returns: string

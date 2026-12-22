@@ -105,7 +105,7 @@ function PreferencesPage() {
       </section>
 
       <Group title="সাধারণ">
-        <Row icon={Search} label="খুঁজুন" hint="গ্রাহক, চালান নং বা গাড়ির নম্বর" right={<GlobalSearch />} />
+        {isAdmin && <Row icon={Search} label="খুঁজুন" hint="গ্রাহক, চালান নং বা গাড়ির নম্বর" right={<GlobalSearch />} />}
         <Row
           icon={Moon}
           label="রাতের মোড (ডার্ক)"
@@ -123,7 +123,7 @@ function PreferencesPage() {
             </button>
           }
         />
-        <Row icon={CalendarRange} label="চলতি মৌসুম" hint="কোন মৌসুমের হিসাব দেখবেন" right={<SeasonSwitcher />} />
+        {isAdmin && <Row icon={CalendarRange} label="চলতি মৌসুম" hint="কোন মৌসুমের হিসাব দেখবেন" right={<SeasonSwitcher />} />}
       </Group>
 
       {isAdmin && (
@@ -133,10 +133,12 @@ function PreferencesPage() {
         </section>
       )}
 
-      <section className="space-y-2">
-        <h2 className="section-label px-1">সহকারীর শেখা শব্দ</h2>
-        <AiTermsCard canDelete={isAdmin} />
-      </section>
+      {isAdmin && (
+        <section className="space-y-2">
+          <h2 className="section-label px-1">সহকারীর শেখা শব্দ</h2>
+          <AiTermsCard canDelete={isAdmin} />
+        </section>
+      )}
 
       {isAdmin && (
         <Group title="অ্যাডমিন">

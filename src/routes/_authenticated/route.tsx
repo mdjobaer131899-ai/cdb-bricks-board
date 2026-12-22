@@ -142,14 +142,15 @@ function AuthedLayout() {
             <TopMenubar />
             <main className="flex-1 p-3 pb-20 md:p-6 md:pb-6">
               {/* find a page, a name or a challan, or say what to do (components/ask-bar.tsx) */}
-              <AskBar />
+              {me?.role === "admin" && <AskBar />}
               <GuardedOutlet />
             </main>
           </SidebarInset>
         </div>
         <MobileBottomNav />
-        <QuickEntrySheet />
-        <AiAssistantFab />
+        {/* these read prices, dues and wages: the admin's only */}
+        {me?.role === "admin" && <QuickEntrySheet />}
+        {me?.role === "admin" && <AiAssistantFab />}
       </SidebarProvider>
     </SeasonProvider>
   );
