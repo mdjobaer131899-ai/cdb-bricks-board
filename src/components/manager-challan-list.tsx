@@ -16,6 +16,9 @@ const STATUS: Record<ManagerChallan["status"], { label: string; tone: string }> 
   rejected: { label: "বাতিল", tone: "bg-destructive/10 text-destructive" },
 };
 
+/** the serial at the end of a challan number: CDB-20261221-931 → 931 */
+const serialOf = (no: string) => Number(/\d+$/.exec(no)?.[0] ?? Infinity);
+
 /** the manager's own challans of one day: no price, no way of payment */
 export function ManagerChallanRows({ date }: { date: string }) {
   const q = useQuery({ queryKey: ["manager", "challans", date], queryFn: () => fetchMyChallans(date) });
@@ -26,7 +29,7 @@ export function ManagerChallanRows({ date }: { date: string }) {
   });
   if (q.isLoading) return <Skeleton className="h-28 rounded-2xl" />;
   if (q.error) return <p className="rounded-2xl border p-4 text-sm text-destructive">{(q.error as Error).message}</p>;
-  const rows = q.data ?? [];
+  const rows = [...(q.data ?? [])].sort((a, b) => serialOf(a.challan_no) - serialOf(b.challan_no) || a.created_at.localeCompare(b.created_at));
   if (!rows.length) return <p className="rounded-2xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">এই দিনে কোনো চালান নেই</p>;
   return (
     <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
