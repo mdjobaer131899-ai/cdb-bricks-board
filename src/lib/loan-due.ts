@@ -42,7 +42,7 @@ export type LoanWithDue = {
 /** loans with something left whose date has passed or is within LOAN_SOON_DAYS, soonest first */
 export async function fetchLoansDueSoon(): Promise<LoanWithDue[]> {
   const [loans, pays] = await Promise.all([
-    supabase.from("loans").select("id, party_name, direction, amount, due_date").not("due_date", "is", null),
+    supabase.from("loans").select("id, party_name, direction, amount, due_date").is("book", null).not("due_date", "is", null),
     supabase.from("loan_payments").select("loan_id, amount"),
   ]);
   if (loans.error) throw loans.error;

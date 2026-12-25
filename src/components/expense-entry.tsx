@@ -566,7 +566,7 @@ export function ExpenseEntryDialog({
     enabled: open && (head === "loanRepay" || head === "loanGive"),
     queryFn: async () => {
       const [l, p] = await Promise.all([
-        supabase.from("loans").select("id, party_name, direction, amount, loan_date").order("loan_date"),
+        supabase.from("loans").select("id, party_name, direction, amount, loan_date").is("book", null).order("loan_date"),
         supabase.from("loan_payments").select("loan_id, amount"),
       ]);
       if (l.error) throw l.error;

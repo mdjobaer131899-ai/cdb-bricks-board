@@ -1262,41 +1262,50 @@ export type Database = {
       loans: {
         Row: {
           amount: number
+          book: string | null
           created_at: string
           created_by: string
           direction: string
           due_date: string | null
           id: string
+          item: string | null
           loan_date: string
           method: string | null
           note: string | null
           party_name: string
+          txn_at: string | null
           updated_at: string
         }
         Insert: {
           amount: number
+          book?: string | null
           created_at?: string
           created_by: string
           direction?: string
           due_date?: string | null
           id?: string
+          item?: string | null
           loan_date?: string
           method?: string | null
           note?: string | null
           party_name: string
+          txn_at?: string | null
           updated_at?: string
         }
         Update: {
           amount?: number
+          book?: string | null
           created_at?: string
           created_by?: string
           direction?: string
           due_date?: string | null
           id?: string
+          item?: string | null
           loan_date?: string
           method?: string | null
           note?: string | null
           party_name?: string
+          txn_at?: string | null
           updated_at?: string
         }
         Relationships: []
