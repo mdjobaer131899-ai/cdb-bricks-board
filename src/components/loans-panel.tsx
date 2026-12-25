@@ -27,7 +27,7 @@ export function LoansPanel() {
   const isAdmin = me?.role === "admin";
   const today = isoDate(new Date());
   // ঋণ মৌসুম পেরিয়েও চলে, তাই সব সময়ের হিসাব দেখানো হয়
-  const loansQ = useQuery({ queryKey: ["loans"], queryFn: async () => { const { data, error } = await supabase.from("loans").select("*").is("book", null).order("loan_date", { ascending: false }); if (error) throw error; return data ?? []; } });
+  const loansQ = useQuery({ queryKey: ["loans"], queryFn: async () => { const { data, error } = await supabase.from("loans").select("*").order("loan_date", { ascending: false }); if (error) throw error; return data ?? []; } });
   const payQ = useQuery({ queryKey: ["loan-payments"], queryFn: async () => { const { data, error } = await supabase.from("loan_payments").select("*").order("payment_date", { ascending: false }); if (error) throw error; return data ?? []; } });
   const inv = () => ["loans", "loan-payments", "cash"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
   const paidOf = (id: string) => (payQ.data ?? []).filter((p) => p.loan_id === id).reduce((a, b) => a + Number(b.amount), 0);

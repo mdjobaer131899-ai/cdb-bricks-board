@@ -85,8 +85,7 @@ export async function fetchCashSummary(filter: DateFilter = {}) {
     rowsOf("supplier_payments", "id, amount, method", "payment_date", filter),
     rowsOf("vehicle_expenses", "id, amount", "expense_date", filter),
     rowsOf("owner_transactions", "id, amount, txn_type, method", "txn_date", filter),
-    // the kiln's own loans only; বাকির খাতা rows (book set, lib/baki.ts) are not the kiln's cash
-    rowsOf("loans", "id, amount, direction, method", "loan_date", filter, (q) => q.is("book", null)),
+    rowsOf("loans", "id, amount, direction, method", "loan_date", filter),
     rowsOf("loan_payments", "id, amount, method, loan:loans(direction)", "payment_date", filter),
     rowsOf("opening_payments", "id, amount, method, ob:opening_balances(kind)", "payment_date", filter),
     rowsOf("cash_transfers", "id, amount, from_method, to_method", "transfer_date", filter),
@@ -179,7 +178,7 @@ export async function fetchCashHistory(filter: DateFilter = {}): Promise<CashHis
     rowsOf("worker_payments", "id, amount, payment_date, note, worker:workers(name, role)", "payment_date", filter),
     rowsOf("supplier_payments", "id, amount, payment_date, note, method, supplier:suppliers(name, material_type)", "payment_date", filter),
     rowsOf("owner_transactions", "id, amount, txn_date, txn_type, note, owner:owners(name)", "txn_date", filter),
-    rowsOf("loans", "id, amount, loan_date, direction, party_name, note", "loan_date", filter, (q) => q.is("book", null)),
+    rowsOf("loans", "id, amount, loan_date, direction, party_name, note", "loan_date", filter),
     rowsOf("loan_payments", "id, amount, payment_date, note, loan:loans(direction, party_name)", "payment_date", filter),
     rowsOf("opening_payments", "id, amount, payment_date, note, ob:opening_balances(kind, party_name, sardar:sardars(name), worker:workers(name), customer:customers(name))", "payment_date", filter),
   ]);

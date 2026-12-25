@@ -22,7 +22,6 @@ import { Route as AuthenticatedDailyWorkersRouteImport } from './routes/_authent
 import { Route as AuthenticatedIncomeExpenseRouteImport } from './routes/_authenticated/income-expense'
 import { Route as AuthenticatedLoansRouteImport } from './routes/_authenticated/loans'
 import { Route as AuthenticatedOpeningBalancesRouteImport } from './routes/_authenticated/opening-balances'
-import { Route as AuthenticatedBakiRouteImport } from './routes/_authenticated/baki'
 import { Route as AuthenticatedOwnersRouteImport } from './routes/_authenticated/owners'
 import { Route as AuthenticatedPreferencesRouteImport } from './routes/_authenticated/preferences'
 import { Route as AuthenticatedPurchasesRouteImport } from './routes/_authenticated/purchases'
@@ -116,11 +115,6 @@ const AuthenticatedOpeningBalancesRoute =
     path: '/opening-balances',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedBakiRoute = AuthenticatedBakiRouteImport.update({
-  id: '/baki',
-  path: '/baki',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedOwnersRoute = AuthenticatedOwnersRouteImport.update({
   id: '/owners',
   path: '/owners',
@@ -266,7 +260,6 @@ export interface FileRoutesByFullPath {
   '/income-expense': typeof AuthenticatedIncomeExpenseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/opening-balances': typeof AuthenticatedOpeningBalancesRoute
-  '/baki': typeof AuthenticatedBakiRoute
   '/owners': typeof AuthenticatedOwnersRoute
   '/preferences': typeof AuthenticatedPreferencesRoute
   '/purchases': typeof AuthenticatedPurchasesRoute
@@ -302,7 +295,6 @@ export interface FileRoutesByTo {
   '/income-expense': typeof AuthenticatedIncomeExpenseRoute
   '/loans': typeof AuthenticatedLoansRoute
   '/opening-balances': typeof AuthenticatedOpeningBalancesRoute
-  '/baki': typeof AuthenticatedBakiRoute
   '/owners': typeof AuthenticatedOwnersRoute
   '/preferences': typeof AuthenticatedPreferencesRoute
   '/purchases': typeof AuthenticatedPurchasesRoute
@@ -343,7 +335,6 @@ export interface FileRoutesById {
   '/_authenticated/income-expense': typeof AuthenticatedIncomeExpenseRoute
   '/_authenticated/loans': typeof AuthenticatedLoansRoute
   '/_authenticated/opening-balances': typeof AuthenticatedOpeningBalancesRoute
-  '/_authenticated/baki': typeof AuthenticatedBakiRoute
   '/_authenticated/owners': typeof AuthenticatedOwnersRoute
   '/_authenticated/preferences': typeof AuthenticatedPreferencesRoute
   '/_authenticated/purchases': typeof AuthenticatedPurchasesRoute
@@ -385,7 +376,6 @@ export interface FileRouteTypes {
     | '/income-expense'
     | '/loans'
     | '/opening-balances'
-    | '/baki'
     | '/owners'
     | '/preferences'
     | '/purchases'
@@ -421,7 +411,6 @@ export interface FileRouteTypes {
     | '/income-expense'
     | '/loans'
     | '/opening-balances'
-    | '/baki'
     | '/owners'
     | '/preferences'
     | '/purchases'
@@ -461,7 +450,6 @@ export interface FileRouteTypes {
     | '/_authenticated/income-expense'
     | '/_authenticated/loans'
     | '/_authenticated/opening-balances'
-    | '/_authenticated/baki'
     | '/_authenticated/owners'
     | '/_authenticated/preferences'
     | '/_authenticated/purchases'
@@ -587,13 +575,6 @@ declare module '@tanstack/react-router' {
       path: '/opening-balances'
       fullPath: '/opening-balances'
       preLoaderRoute: typeof AuthenticatedOpeningBalancesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/baki': {
-      id: '/_authenticated/baki'
-      path: '/baki'
-      fullPath: '/baki'
-      preLoaderRoute: typeof AuthenticatedBakiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/owners': {
@@ -808,7 +789,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIncomeExpenseRoute: typeof AuthenticatedIncomeExpenseRoute
   AuthenticatedLoansRoute: typeof AuthenticatedLoansRoute
   AuthenticatedOpeningBalancesRoute: typeof AuthenticatedOpeningBalancesRoute
-  AuthenticatedBakiRoute: typeof AuthenticatedBakiRoute
   AuthenticatedOwnersRoute: typeof AuthenticatedOwnersRoute
   AuthenticatedPreferencesRoute: typeof AuthenticatedPreferencesRoute
   AuthenticatedPurchasesRoute: typeof AuthenticatedPurchasesRoute
@@ -841,7 +821,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIncomeExpenseRoute: AuthenticatedIncomeExpenseRoute,
   AuthenticatedLoansRoute: AuthenticatedLoansRoute,
   AuthenticatedOpeningBalancesRoute: AuthenticatedOpeningBalancesRoute,
-  AuthenticatedBakiRoute: AuthenticatedBakiRoute,
   AuthenticatedOwnersRoute: AuthenticatedOwnersRoute,
   AuthenticatedPreferencesRoute: AuthenticatedPreferencesRoute,
   AuthenticatedPurchasesRoute: AuthenticatedPurchasesRoute,

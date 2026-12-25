@@ -414,7 +414,7 @@ async function loadSnapshot(): Promise<KilnSnapshot> {
     safeRows("পূর্বের জের", failed,
       db.from("opening_balance_summary").select("id,display_name,party_name,kind,amount,paid_amount,remaining_amount,remaining_qty,customer_id,sardar_id,worker_id")),
     // a loan runs across seasons, as on the loans page
-    safeRows("ঋণ", failed, db.from("loans").select("id,party_name,amount,direction,loan_date,due_date").is("book", null).limit(5000)),
+    safeRows("ঋণ", failed, db.from("loans").select("id,party_name,amount,direction,loan_date,due_date").limit(5000)),
     safeRows("ঋণ পরিশোধ", failed, db.from("loan_payments").select("amount,loan_id,loan:loans(direction,party_name)").limit(5000)),
     safeRows("বেতনের হার", failed, db.from("pay_rates").select("worker_id,sardar_id,amount,effective_from")),
     safeRows("পূর্বের জের পরিশোধ", failed, allRows(() => db.from("opening_payments").select("id,opening_balance_id,amount,payment_date").order("id"))),

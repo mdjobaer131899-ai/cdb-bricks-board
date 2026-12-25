@@ -152,7 +152,7 @@ export async function fetchLedger(): Promise<LedgerFolder[]> {
     fetchAllRows<any>(() => all.from("purchases").select("id, supplier_id, purchase_date, item_name, material_id, quantity, unit, unit_price, total_amount, note, site_supplier_id").order("id")),
     fetchAllRows<any>(() => all.from("supplier_payments").select("id, supplier_id, payment_date, amount, method, note").order("id")),
     fetchAllRows<any>(() => db.from("expenses").select("id, expense_date, category, amount, note").order("id")),
-    fetchAllRows<any>(() => all.from("loans").select("id, party_name, direction, amount, loan_date, note").is("book", null).order("id")),
+    fetchAllRows<any>(() => all.from("loans").select("id, party_name, direction, amount, loan_date, note").order("id")),
     fetchAllRows<any>(() => all.from("loan_payments").select("id, loan_id, amount, payment_date, note").order("id")),
     fetchAllRows<any>(() => all.from("opening_balance_summary").select("id, kind, party_name, display_name, sardar_id, worker_id, amount, as_of_date, note, remaining_amount").in("kind", ["sardar_payable", "other_payable"]).order("id")),
     fetchAllRows<any>(() => all.from("opening_payments").select("id, opening_balance_id, payment_date, amount, note").order("id")),

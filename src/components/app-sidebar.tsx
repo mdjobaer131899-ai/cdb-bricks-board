@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, FileText, FilePlus2, Users, ClipboardCheck, BarChart3, Settings, UserCog, Wallet, Boxes, Users2, Building2, CalendarRange, HandCoins, History, ArrowDownToLine, ArrowUpFromLine, CalendarCheck, BadgeDollarSign, Receipt, ShoppingCart, Crown, Landmark, Scale, PackageCheck , CloudSun, FolderOpen, NotebookPen } from "lucide-react";
+import { LayoutDashboard, FileText, FilePlus2, Users, ClipboardCheck, BarChart3, Settings, UserCog, Wallet, Boxes, Users2, Building2, CalendarRange, HandCoins, History, ArrowDownToLine, ArrowUpFromLine, CalendarCheck, BadgeDollarSign, Receipt, ShoppingCart, Crown, Landmark, Scale, PackageCheck , CloudSun, FolderOpen } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,
 } from "@/components/ui/sidebar";
@@ -48,7 +48,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { title: "লাভ-ক্ষতি ও রিপোর্ট", url: "/income-expense", icon: Scale },
       { title: "মালামাল ক্রয়", url: "/purchases", icon: ShoppingCart },
       { title: "মালিক ও ঋণ", url: "/owners", icon: Crown },
-      { title: "বাকির খাতা", url: "/baki", icon: NotebookPen, adminOnly: true },
       { title: "পূর্বের বকেয়া ও জের", url: "/opening-balances", icon: History },
     ],
   },
